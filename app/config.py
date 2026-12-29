@@ -151,8 +151,10 @@ class Config:
         ),
         featureset=(
             "-f",
-            "featureset (SIEM/SOAR platform name), defaults to unknown with no file i/o available, options are: debug,"
-            "bitglass, qradar, splunk, phantom, demisto",
+            (
+                "featureset (SIEM/SOAR platform name), defaults to unknown with no file i/o available, options are: debug,"
+                "bitglass, qradar, splunk, phantom, demisto"
+            ),
         ),
     )
 
