@@ -556,10 +556,12 @@ class BitglassConnector(BaseConnector):
         userName = param["bg_user_name"]
 
         haveUserName = True
-        if underphantom:
+        if (
+            underphantom
             # newUsers is preserved between actions ONLY in testing (separate app instances in the former)
-            if userName == "":
-                haveUserName = False
+            and userName == ""
+        ):
+            haveUserName = False
 
         params = None
         if haveUserName:
