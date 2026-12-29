@@ -55,7 +55,15 @@ def initDataPath():
         a()
         for a in [
             lambda: os.path.isdir(
-                os.path.join(os.sep, "opt", "phantom", "local_data", "app_states", "8119e222-818e-42f5-a210-1c7c9d337e81", "")
+                os.path.join(
+                    os.sep,
+                    "opt",
+                    "phantom",
+                    "local_data",
+                    "app_states",
+                    "8119e222-818e-42f5-a210-1c7c9d337e81",
+                    "",
+                )
             ),
             lambda: isOptDir("phantom"),
         ]
@@ -68,7 +76,13 @@ def initDataPath():
     # NOTE: To support upgrades properly, check the newest stuff first!
 
     # New QRadar >= 7.4 app
-    elif all(a() for a in [lambda: os.path.isdir(os.path.join(os.sep, "opt", "app-root", "")), lambda: isOptDir("app-root")]):
+    elif all(
+        a()
+        for a in [
+            lambda: os.path.isdir(os.path.join(os.sep, "opt", "app-root", "")),
+            lambda: isOptDir("app-root"),
+        ]
+    ):
         datapath = os.path.join(os.sep, "opt", "app-root", "store", "")
         confpath = "../container/conf"
 
@@ -83,7 +97,13 @@ def initDataPath():
             os.environ["QRADAR_CONSOLE_IP"] = "127.0.0.1"
 
     # Standalone Bitglass app
-    elif all(a() for a in [lambda: os.path.isdir(os.path.join(os.sep, "opt", "bitglass", "store", "")), lambda: isOptDir("bitglass")]):
+    elif all(
+        a()
+        for a in [
+            lambda: os.path.isdir(os.path.join(os.sep, "opt", "bitglass", "store", "")),
+            lambda: isOptDir("bitglass"),
+        ]
+    ):
         datapath = os.path.join(os.sep, "opt", "bitglass", "store", "")
 
 
@@ -100,7 +120,9 @@ def UpdateLoggingPath(defaultlogfolder=None):
     global loggingpath
 
     if all(a() for a in [lambda: "SPLUNK_HOME" in os.environ, lambda: isOptDir("splunk")]):
-        loggingpath = os.path.join(os.environ["SPLUNK_HOME"], "var", "log", "splunk", "bitglass.log")
+        loggingpath = os.path.join(
+            os.environ["SPLUNK_HOME"], "var", "log", "splunk", "bitglass.log"
+        )
     # Can't use PHANTOM_LOG_DIR (not defined), /opt/phantom/var/log/phantom/apps is missing on the OVA too
     # (the latter uses /opt/phantom...) and would have to create bitglass/ directory in either anyways..
     # TODO Should probably read 'appid' from bitglass.json
@@ -108,17 +130,45 @@ def UpdateLoggingPath(defaultlogfolder=None):
         a()
         for a in [
             lambda: os.path.isdir(
-                os.path.join(os.sep, "opt", "phantom", "local_data", "app_states", "8119e222-818e-42f5-a210-1c7c9d337e81", "")
+                os.path.join(
+                    os.sep,
+                    "opt",
+                    "phantom",
+                    "local_data",
+                    "app_states",
+                    "8119e222-818e-42f5-a210-1c7c9d337e81",
+                    "",
+                )
             ),
             lambda: isOptDir("phantom"),
         ]
     ):
-        loggingpath = os.path.join(os.sep, "opt", "phantom", "local_data", "app_states", "8119e222-818e-42f5-a210-1c7c9d337e81", "bitglass.log")
+        loggingpath = os.path.join(
+            os.sep,
+            "opt",
+            "phantom",
+            "local_data",
+            "app_states",
+            "8119e222-818e-42f5-a210-1c7c9d337e81",
+            "bitglass.log",
+        )
     # Deployed LSS instance
-    elif all(a() for a in [lambda: os.path.isdir(os.path.join(os.sep, "var", "log", "bitglass", "")), lambda: isOptDir("bitglass")]):
+    elif all(
+        a()
+        for a in [
+            lambda: os.path.isdir(os.path.join(os.sep, "var", "log", "bitglass", "")),
+            lambda: isOptDir("bitglass"),
+        ]
+    ):
         loggingpath = os.path.join(os.sep, "var", "log", "bitglass", "app.log")
     # New QRadar >= 7.4 app
-    elif all(a() for a in [lambda: os.path.isdir(os.path.join(os.sep, "opt", "app-root", "")), lambda: isOptDir("app-root")]):
+    elif all(
+        a()
+        for a in [
+            lambda: os.path.isdir(os.path.join(os.sep, "opt", "app-root", "")),
+            lambda: isOptDir("app-root"),
+        ]
+    ):
         loggingpath = os.path.join(os.sep, "opt", "app-root", "store", "log", "app.log")
     else:
         if defaultlogfolder:

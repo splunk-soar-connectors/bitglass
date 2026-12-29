@@ -66,7 +66,11 @@ def to_dict(obj):
         # NOTE No dict comprehension in 2.6 (the version on QRadar box as of 7.3 and earlier)
         # return dict([(key, to_dict(getattr(obj, key)))
         #             for key in dir(obj) if not key.startswith('_') and 'status' not in key])
-        return {key: to_dict(getattr(obj, key)) for key in dir(obj) if not key.startswith("_") and "status" not in key}
+        return {
+            key: to_dict(getattr(obj, key))
+            for key in dir(obj)
+            if not key.startswith("_") and "status" not in key
+        }
 
     if type(obj).__name__ == "list":
         return [to_dict(el) for el in obj]
@@ -141,7 +145,10 @@ class Config:
     _default = None
 
     _flags = dict(
-        logging_level=("-l", "loglevel field, defaults to WARNING, options are: CRITICAL, ERROR, WARNING, INFO, DEBUG"),
+        logging_level=(
+            "-l",
+            "loglevel field, defaults to WARNING, options are: CRITICAL, ERROR, WARNING, INFO, DEBUG",
+        ),
         featureset=(
             "-f",
             "featureset (SIEM/SOAR platform name), defaults to unknown with no file i/o available, options are: debug,"
@@ -167,12 +174,16 @@ class Config:
             return
 
         if value == default:
-            app.logger.info(f'Ignored override with implicit default of config param "{name}" of:\n{getattr(self, name)!s}')
+            app.logger.info(
+                f'Ignored override with implicit default of config param "{name}" of:\n{getattr(self, name)!s}'
+            )
             return
 
         app.logger.info(f"Overriding config param {name} with:\n{value!s}")
         if current != default:
-            app.logger.info(f'\t- double override of config param "{name}" of:\n{getattr(self, name)!s}')
+            app.logger.info(
+                f'\t- double override of config param "{name}" of:\n{getattr(self, name)!s}'
+            )
         if secret is None:
             setattr(self, name, value)
         else:
@@ -233,7 +244,11 @@ class Config:
         if self._context is not None:
             name = os.path.basename(fname)
             d = (
-                (json.loads(self._context[name]) if isinstance(self._context[name], str) else self._context[name])
+                (
+                    json.loads(self._context[name])
+                    if isinstance(self._context[name], str)
+                    else self._context[name]
+                )
                 if name in self._context
                 else {}
             )
@@ -355,7 +370,9 @@ class Config:
         return self.featureset == []
 
     def _isForeignConfigStore(self):
-        return self._isNoConfigStore() or not (self._isEnabled("qradar") or self._isEnabled("bitglass"))
+        return self._isNoConfigStore() or not (
+            self._isEnabled("qradar") or self._isEnabled("bitglass")
+        )
 
     def _save(self):  # pylint: disable=E0202
         if self._fname is None:
@@ -384,7 +401,9 @@ class Config:
                     with open_atomic(self._fname, "w") as f:
                         json.dump(d, f, indent=2, sort_keys=False)
         except Exception as ex:
-            app.logger.warning(f"Could not save last configuration {self._fname} across app sessions: {ex}")
+            app.logger.warning(
+                f"Could not save last configuration {self._fname} across app sessions: {ex}"
+            )
 
     def _waitForStatus(self, secs):
         interval = 0.5

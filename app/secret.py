@@ -41,7 +41,10 @@ class Secret:
         return (
             ""
             if instance.pswd is None or instance.pswd == ""
-            else "".join(MULTI_PSWD_SEP_CHAR if c == MULTI_PSWD_SEP_CHAR else PSWD_MASK_CHAR for c in instance.pswd)
+            else "".join(
+                MULTI_PSWD_SEP_CHAR if c == MULTI_PSWD_SEP_CHAR else PSWD_MASK_CHAR
+                for c in instance.pswd
+            )
         )
 
     def __set__(self, instance, value):
@@ -105,7 +108,9 @@ class Password:
             from qpylib.encdec import Encryption, EncryptionError
 
             try:
-                self.pswd = Encryption({"name": self.name, "user": self.simpleHash(self.getUser())}).decrypt()
+                self.pswd = Encryption(
+                    {"name": self.name, "user": self.simpleHash(self.getUser())}
+                ).decrypt()
             except EncryptionError:
                 pass
         except ImportError:
@@ -121,7 +126,9 @@ class Password:
             from qpylib.encdec import Encryption, EncryptionError
 
             try:
-                Encryption({"name": self.name, "user": self.simpleHash(self.getUser())}).encrypt(self.pswd)
+                Encryption({"name": self.name, "user": self.simpleHash(self.getUser())}).encrypt(
+                    self.pswd
+                )
             except EncryptionError:
                 pass
         except ImportError:

@@ -105,7 +105,10 @@ class ConfigForward(Config):
         dict(
             customer=("-c", "customer field, defaults to Bitglass"),
             api_url=("-r", 'url for portal access or syslog ":port" to listen on, required'),
-            sink_url=("-n", 'send output messages over url, TCP socket, UDP syslog (default "0.0.0.0:514") or stdout'),
+            sink_url=(
+                "-n",
+                'send output messages over url, TCP socket, UDP syslog (default "0.0.0.0:514") or stdout',
+            ),
             log_types=(
                 "-t",
                 'logtype field "[access:][admin:][cloudaudit:][swgweb:][swgwebdlp:][healthproxy:][healthapi:][healthsystem:]cloudsummary"',
@@ -194,7 +197,12 @@ class ConfigForward(Config):
 
         # Load secrets (if managing secure storage)
         if all(
-            a() for a in [lambda: not self._isEnabled("splunk"), lambda: not self._isEnabled("phantom"), lambda: not self._isEnabled("demisto")]
+            a()
+            for a in [
+                lambda: not self._isEnabled("splunk"),
+                lambda: not self._isEnabled("phantom"),
+                lambda: not self._isEnabled("demisto"),
+            ]
         ):
             self._auth_token.load(self)
             self._password.load(self)
@@ -207,7 +215,13 @@ class ConfigForward(Config):
     # contains \' and no ', ' in either the username or password
     def _printProxies(self, proxies):
         return (
-            str(proxies).replace("': ", "'=").replace(", ", "\n").replace("'", "").replace('"', "").replace("{", "").replace("}", "")
+            str(proxies)
+            .replace("': ", "'=")
+            .replace(", ", "\n")
+            .replace("'", "")
+            .replace('"', "")
+            .replace("{", "")
+            .replace("}", "")
             if proxies is not None
             else ""
         )
@@ -276,7 +290,13 @@ class ConfigForward(Config):
                 if int(port) < 0 or int(port) > 65535:
                     raise BaseException("Bad port number in proxy expression")
 
-                proxy = {"schema_p": schema_p, "user": user, "pswd": pswd, "host": host, "port": port}
+                proxy = {
+                    "schema_p": schema_p,
+                    "user": user,
+                    "pswd": pswd,
+                    "host": host,
+                    "port": port,
+                }
                 proxies[schema] = proxy
             except Exception as ex:
                 raise BaseException(f"Bad proxy expression {ex!s}")
@@ -290,7 +310,9 @@ class ConfigForward(Config):
         proxies_pswd = ""
         pxd = self._parseProxies(s)
         for k, p in pxd.items():
-            v = "{}://{}:{}@{}:{}".format(p["schema_p"], p["user"], p["pswd"], p["host"], p["port"])  # pragma: allowlist secret
+            v = "{}://{}:{}@{}:{}".format(
+                p["schema_p"], p["user"], p["pswd"], p["host"], p["port"]
+            )  # pragma: allowlist secret
             if v[-1] == ":":
                 # Empty port
                 v = v[:-1]
@@ -361,7 +383,9 @@ class ConfigForward(Config):
         auth_type = len(rform.getlist("auth_type"))
         use_proxy = len(rform.getlist("use_proxy"))
 
-        app.logger.info(str("POST {} {} {} {}".format("auth_token", ", ".join(logTypes), log_interval, api_url)))
+        app.logger.info(
+            str("POST {} {} {} {}".format("auth_token", ", ".join(logTypes), log_interval, api_url))
+        )
 
         # Assume update is needed if first time
         isChanged = True
@@ -445,7 +469,10 @@ class ConfigForward(Config):
         host = None
         api_ver = None
 
-        m = re.search(r"https\:\/\/portal\.((?:us\.)?.+)\/api\/bitglassapi(?:\/(?:logs(?:\/(?:\?cv=(\d\.\d\.\d))?)?)?)?", url)
+        m = re.search(
+            r"https\:\/\/portal\.((?:us\.)?.+)\/api\/bitglassapi(?:\/(?:logs(?:\/(?:\?cv=(\d\.\d\.\d))?)?)?)?",
+            url,
+        )
         if m is None:
             # TODO Do not require auth_token in syslog source case
             # Allow for localhost:514 etc. source but ONLY in LSS app
@@ -454,7 +481,13 @@ class ConfigForward(Config):
                     isSyslog = "://" not in url and len(url.split(":")) == 2
                     if isSyslog:
                         host, port = url.split(":")
-                        if all(a() for a in [lambda: self._matchHost(host), lambda: int(port) >= 0 and int(port) <= 65535]):
+                        if all(
+                            a()
+                            for a in [
+                                lambda: self._matchHost(host),
+                                lambda: int(port) >= 0 and int(port) <= 65535,
+                            ]
+                        ):
                             return (badMatch, host, api_ver)
                 except Exception:
                     return (badMatch, host, api_ver)

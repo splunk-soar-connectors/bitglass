@@ -117,7 +117,10 @@ class BitglassConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -185,14 +188,21 @@ class BitglassConnector(BaseConnector):
             resp_json = r.json()
         except Exception as ex:
             err_msg = self._get_error_message_from_exception(ex)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err_msg}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {err_msg}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -239,7 +249,12 @@ class BitglassConnector(BaseConnector):
             return RetVal(action_result.set_status(phantom.APP_ERROR, err_msg), resp_json)
         except Exception as ex:
             err_msg = self._get_error_message_from_exception(ex)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {err_msg}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {err_msg}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -247,7 +262,9 @@ class BitglassConnector(BaseConnector):
         if params:
             # Make rest call
             url, endpoint = bgapi().RestParamsConfig(None, "1", _type, action)
-            ret_val, response = self._make_rest_call(url, endpoint, action_result, params=params, headers=None)
+            ret_val, response = self._make_rest_call(
+                url, endpoint, action_result, params=params, headers=None
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
@@ -276,7 +293,9 @@ class BitglassConnector(BaseConnector):
             try:
                 status = bgapi(self).PollLogs(conf, [GC_LOGTYPE_CLOUDSUMMARY])
                 ret_val, _ = RetVal(
-                    action_result.set_status(phantom.APP_SUCCESS if status["last"].ok() else phantom.APP_ERROR),
+                    action_result.set_status(
+                        phantom.APP_SUCCESS if status["last"].ok() else phantom.APP_ERROR
+                    ),
                     status["last"].lastRes.json() if status["last"].ok() else None,
                 )
             except Exception as ex:
@@ -346,7 +365,9 @@ class BitglassConnector(BaseConnector):
         res, msg, cid = (phantom.APP_SUCCESS, "No new artifacts found.", 0)
         if len(container["artifacts"]) > 0:
             res, msg, cid = self.save_container(container)
-            self.debug_print(f"Save_container (with artifacts) returns, value: {res}, reason: {msg}, id: {cid}")
+            self.debug_print(
+                f"Save_container (with artifacts) returns, value: {res}, reason: {msg}, id: {cid}"
+            )
 
             # Reset the users pool just added (just in case as the connector object dies anyways)
             if underphantom and not phantom.is_fail(res):
@@ -383,7 +404,9 @@ class BitglassConnector(BaseConnector):
             # Multiple rest requests below, each one containing multiple log events
             status = bgapi(self).PollLogs(conf)
             ret_val, _ = RetVal(
-                action_result.set_status(phantom.APP_SUCCESS if status["last"].ok() else phantom.APP_ERROR),
+                action_result.set_status(
+                    phantom.APP_SUCCESS if status["last"].ok() else phantom.APP_ERROR
+                ),
                 # NOTE An empty data set is returned (drained). Also see comments below
                 status["last"].lastRes.json() if status["last"].ok() else None,
             )
@@ -391,7 +414,9 @@ class BitglassConnector(BaseConnector):
         # Even if an error returned, treat it as successful as long as at least one rest call was successful
         # (as would be reflected in lastlog.json) to avoid losing any data
         res, msg, cid = self._save_new_container(action_result, self.newMatches)
-        self.save_progress(f"Save_container (with artifacts) returns, value: {res}, reason: {msg}, id: {cid}")
+        self.save_progress(
+            f"Save_container (with artifacts) returns, value: {res}, reason: {msg}, id: {cid}"
+        )
 
         if phantom.is_fail(ret_val):
             if cid == 0:
@@ -420,7 +445,8 @@ class BitglassConnector(BaseConnector):
         url = f"{self.get_phantom_base_url()}rest/artifact/{id}/"
 
         try:
-            r = requests.get(url, verify=conf.verify_local)  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            r = requests.get(url, verify=conf.verify_local)
             cef = r.json()["cef"]
         except Exception as ex:
             err_msg = self._get_error_message_from_exception(ex)
@@ -513,7 +539,9 @@ class BitglassConnector(BaseConnector):
                     "".join(
                         [
                             "{",
-                            '"groupname": "{}", "companyemail": [{}]'.format(groupName, ",".join(['"' + u + '"' for u in self.newUsers])),
+                            '"groupname": "{}", "companyemail": [{}]'.format(
+                                groupName, ",".join(['"' + u + '"' for u in self.newUsers])
+                            ),
                             "}",
                         ]
                     )
@@ -541,7 +569,9 @@ class BitglassConnector(BaseConnector):
                     "".join(
                         [
                             "{",
-                            '"groupname": "{}", "companyemail": [{}]'.format(groupName, ",".join(['"' + u + '"' for u in [userName]])),
+                            '"groupname": "{}", "companyemail": [{}]'.format(
+                                groupName, ",".join(['"' + u + '"' for u in [userName]])
+                            ),
                             "}",
                         ]
                     )
@@ -578,13 +608,17 @@ class BitglassConnector(BaseConnector):
                         f', "secondaryemail": "{secondaryEmail}"' if secondaryEmail != "" else "",
                         f', "netbiosdomain": "{netbiosDomain}"' if netbiosDomain != "" else "",
                         f', "samaccountname": "{samAccountName}"' if samAccountName != "" else "",
-                        f', "userprincipalname": "{userPrincipalName}"' if userPrincipalName != "" else "",
+                        f', "userprincipalname": "{userPrincipalName}"'
+                        if userPrincipalName != ""
+                        else "",
                         f', "objectguid": "{objectGuid}"' if objectGuid != "" else "",
                         f', "countrycode": "{countryCode}"' if countryCode != "" else "",
                         f', "mobilenumber": "{mobileNumber}"' if mobileNumber != "" else "",
                         f', "adminrole": "{adminRole}"' if adminRole != "" else "",
                         # Support just one group for now
-                        f', "groupmembership": ["{groupMembership}"]' if groupMembership != "" else "",
+                        f', "groupmembership": ["{groupMembership}"]'
+                        if groupMembership != ""
+                        else "",
                         "}",
                     ]
                 )

@@ -170,7 +170,9 @@ class SyslogUDPHandler(socketserver.BaseRequestHandler):
                 transferLogs(None, logTypes=None, logData=logData, **self.kwargs)  # type: ignore[misc]  # pylint: disable=E1134
 
         except Exception as ex:
-            app.logger.warning(f'{ex!s}\n - Discarded bad event message in syslog stream:\n"{data}"\n- from sender {self.client_address[0]}')
+            app.logger.warning(
+                f'{ex!s}\n - Discarded bad event message in syslog stream:\n"{data}"\n- from sender {self.client_address[0]}'
+            )
             return
 
 
@@ -202,7 +204,11 @@ class LastLog:
                 # No file system, also may be flat (the old format). That's Demisto limitation so far
                 self.log = (
                     (
-                        ({logtype: json.loads(context[logtype])} if isinstance(context[logtype], str) else {logtype: context[logtype]})
+                        (
+                            {logtype: json.loads(context[logtype])}
+                            if isinstance(context[logtype], str)
+                            else {logtype: context[logtype]}
+                        )
                         if logtype in context
                         else {logtype: {}}
                     )
@@ -322,7 +328,11 @@ class LastLog:
             if self.get("time", logtype):
                 # Backup the original 'time' field if present by renaming it first
                 self.log[logtype]["_time"] = self.log[logtype]["time"]
-            t = datetime.utcnow() + timedelta(seconds=-1 * conf.log_initial) if not resettime else resettime
+            t = (
+                datetime.utcnow() + timedelta(seconds=-1 * conf.log_initial)
+                if not resettime
+                else resettime
+            )
             self.log[logtype]["time"] = t.strftime(TIME_FORMAT_LOG)
 
         # Update with failure timestamp and message, keep last ingested success timestamp
@@ -385,23 +395,33 @@ def getAPIToken(logData, conf, logType):
 
     if isOldLogType(logType):
         if "log_id" not in d:
-            app.logger.warning(f'No "log_id" encoded in logtype "{logType}" returned token: {token}')  # nosemgrep
+            app.logger.warning(
+                f'No "log_id" encoded in logtype "{logType}" returned token: {token}'
+            )  # nosemgrep
             return None
 
         if "datetime" not in d:
-            app.logger.warning(f'No "datetime" encoded in logtype "{logType}" returned token: {token}')  # nosemgrep
+            app.logger.warning(
+                f'No "datetime" encoded in logtype "{logType}" returned token: {token}'
+            )  # nosemgrep
             return None
     else:
         if "start_time" not in d:
-            app.logger.warning(f'No "start_time" encoded in logtype "{logType}" returned token: {token}')  # nosemgrep
+            app.logger.warning(
+                f'No "start_time" encoded in logtype "{logType}" returned token: {token}'
+            )  # nosemgrep
             return None
 
         if "end_time" not in d:
-            app.logger.warning(f'No "end_time" encoded in logtype "{logType}" returned token: {token}')  # nosemgrep
+            app.logger.warning(
+                f'No "end_time" encoded in logtype "{logType}" returned token: {token}'
+            )  # nosemgrep
             return None
 
         if "page" not in d:
-            app.logger.warning(f'No "page" encoded in logtype "{logType}" returned token: {token}')  # nosemgrep
+            app.logger.warning(
+                f'No "page" encoded in logtype "{logType}" returned token: {token}'
+            )  # nosemgrep
             return None
 
     return token
@@ -440,7 +460,17 @@ def RestParamsConfig(_, host, api_ver, type_, action):
     return (url, endpoint)
 
 
-def restCall(_, url, endpoint, dataParams, auth_token, proxies=None, verify=True, username=None, password=None):
+def restCall(
+    _,
+    url,
+    endpoint,
+    dataParams,
+    auth_token,
+    proxies=None,
+    verify=True,
+    username=None,
+    password=None,
+):
     if dataParams is None:
         dataParams = ""
 
@@ -449,7 +479,13 @@ def restCall(_, url, endpoint, dataParams, auth_token, proxies=None, verify=True
         auth_type = "Basic"
 
         # Must have creds supplied for basic
-        if any(a() for a in [lambda: username is None or username == "", lambda: password is None or password == ""]):  # nosec
+        if any(
+            a()
+            for a in [
+                lambda: username is None or username == "",
+                lambda: password is None or password == "",
+            ]
+        ):  # nosec
             # BANDIT    ^^^ No, this is not a 'hardcoded password'. This is a check if any password supplied by the user.
             # Emulate an http error instead of calling with empty password (when the form initially loads)
             # to avoid counting against API count quota
@@ -568,11 +604,15 @@ def rewindLogEvents(ctx, conf, logType):
         # This should be the default.
         # Clobber all the data in the file as the last resort! This is the important fool-proof method for
         # ultimate UI control on the cloud if some bug is suspected to hold new messages etc.
-        app.logger.warning(f'Hard-reset for "{logType}" initiated due to user request. The data will resume when new messages get available.')
+        app.logger.warning(
+            f'Hard-reset for "{logType}" initiated due to user request. The data will resume when new messages get available.'
+        )
         lastLogFile.clobber(dtime, logtype=logType)  # type: ignore[union-attr]
     else:
         # The soft reset mode is essential for testing by keeping the state around. It's used for auto-reset as well
-        app.logger.warning(f'Soft-reset for "{logType}" initiated due to user request. The data will resume when new messages get available.')
+        app.logger.warning(
+            f'Soft-reset for "{logType}" initiated due to user request. The data will resume when new messages get available.'
+        )
         lastLogFile.updateError(
             conf,
             "Soft-reset initiated due to user request. "  # type: ignore[union-attr]
@@ -617,7 +657,14 @@ def drainLogEvents(ctx, conf, logType, logData=None, dtime=None, nextPageToken=N
 
                 # TODO If there is a hint from API that all data is drained can save the
                 # split second sleep and the extra request
-                url, endpoint, dataParams = RestParamsLogs(None, conf.host, conf.api_ver, logType, nextPageToken, logTime + timedelta(seconds=1))
+                url, endpoint, dataParams = RestParamsLogs(
+                    None,
+                    conf.host,
+                    conf.api_ver,
+                    logType,
+                    nextPageToken,
+                    logTime + timedelta(seconds=1),
+                )
                 logData, r = restCall(
                     None,
                     url,
@@ -638,7 +685,9 @@ def drainLogEvents(ctx, conf, logType, logData=None, dtime=None, nextPageToken=N
             if len(data) == 0:
                 drained = True
             else:
-                logTime, lastLog = processLogEvents(ctx, conf, logType, data, nextPageToken, logTime, isSyslog)
+                logTime, lastLog = processLogEvents(
+                    ctx, conf, logType, data, nextPageToken, logTime, isSyslog
+                )
 
             status.cntSuccess = status.cntSuccess + 1
             status.lastMsg = "ok"
@@ -672,7 +721,16 @@ def drainLogEvents(ctx, conf, logType, logData=None, dtime=None, nextPageToken=N
     return logTime
 
 
-def transferLogs(ctx, conf, condition, logTypes=None, logData=None, dtime=None, npt=None, resetFence=datetime.utcnow().isoformat()):
+def transferLogs(
+    ctx,
+    conf,
+    condition,
+    logTypes=None,
+    logData=None,
+    dtime=None,
+    npt=None,
+    resetFence=datetime.utcnow().isoformat(),
+):
     myConf = conf._deepcopy()
     condition.release()
 
@@ -683,7 +741,9 @@ def transferLogs(ctx, conf, condition, logTypes=None, logData=None, dtime=None, 
             # logTypes = log_types   # All possibly supported log types
             h = lastLogFile.getHistoricLogTypeList()  # type: ignore[union-attr]
             n = myConf.log_types
-            logTypes = h + list(set(n) - set(h))  # Whatever have been tried from the last reset plus currently requested
+            logTypes = h + list(
+                set(n) - set(h)
+            )  # Whatever have been tried from the last reset plus currently requested
         else:
             logTypes = myConf.log_types  # Only currently requested
 
@@ -691,7 +751,12 @@ def transferLogs(ctx, conf, condition, logTypes=None, logData=None, dtime=None, 
     if logData is None:
         for lt in logTypes:
             logTime[lt] = drainLogEvents(
-                ctx, myConf, lt, logData, dtime[lt] if dtime is not None else None, npt[lt] if npt is not None else None
+                ctx,
+                myConf,
+                lt,
+                logData,
+                dtime[lt] if dtime is not None else None,
+                npt[lt] if npt is not None else None,
             )
     else:
         # syslog source
@@ -741,7 +806,9 @@ def getLastLogTimeAndNpt(ctx, conf, logTypes=None):
                     npt[lt] = lastLogFile.get("nextpagetoken", lt)  # type: ignore[union-attr]
                     if npt[lt] == "":
                         npt[lt] = None
-                        app.logger.warning(f"Empty nextpagetoken found for log type {lt} (old lastlog format?)")
+                        app.logger.warning(
+                            f"Empty nextpagetoken found for log type {lt} (old lastlog format?)"
+                        )
 
                 except Exception as ex:
                     npt[lt] = None
@@ -770,12 +837,16 @@ def getLastLogTimeAndNpt(ctx, conf, logTypes=None):
             # hence no chance to reset the data to good format unless due to a fluke of a very recent message.
             # Instead, do a soft reset
             dtime[lt] = now
-            app.logger.error(f"Probable gap for log type {lt!s} to {dtime[lt].strftime(TIME_FORMAT_LOG)} due to BAD LAST LOG DATA: {ex}")
+            app.logger.error(
+                f"Probable gap for log type {lt!s} to {dtime[lt].strftime(TIME_FORMAT_LOG)} due to BAD LAST LOG DATA: {ex}"
+            )
 
             # Re-write the file back to the good format
             # TODO If wishing to reduce missing a lot of data in favor of some overlap,
             #      may rely on the last log file mofification time minus polling period (which one? could have changed)
-            app.logger.warning("Auto-reset initiated due to bad last log data. The data will resume when new messages get available.")
+            app.logger.warning(
+                "Auto-reset initiated due to bad last log data. The data will resume when new messages get available."
+            )
             lastLogFile.updateError(
                 conf,
                 "Auto-reset initiated due to bad last log data. "  # type: ignore[union-attr]
@@ -792,7 +863,9 @@ def getLastLogTimeAndNpt(ctx, conf, logTypes=None):
     return dtime, npt
 
 
-def PollLogs(ctx, conf, logTypes=None, condition=Condition(), resetFence=datetime.utcnow().isoformat()):
+def PollLogs(
+    ctx, conf, logTypes=None, condition=Condition(), resetFence=datetime.utcnow().isoformat()
+):
     """
     Pump BG log events from BG API to QRadar
     """
@@ -804,13 +877,17 @@ def PollLogs(ctx, conf, logTypes=None, condition=Condition(), resetFence=datetim
     app.logger.info(f"Polling: start polling log events.. pid={pid}, tid={tid}")
     app.logger.info("----------------------------------------------------------------")
 
-    isSyslog = all(a() for a in [lambda: "://" not in conf.api_url, lambda: len(conf.api_url.split(":")) == 2])
+    isSyslog = all(
+        a() for a in [lambda: "://" not in conf.api_url, lambda: len(conf.api_url.split(":")) == 2]
+    )
 
     res = None
     if isSyslog:
         host, port = conf.api_url.split(":")
         # TODO: At least verify that sink_url is different to reduce the loop possibility sending back to itself
-        SyslogUDPHandler.start(transferLogs, host=host, port=int(port), conf=conf, condition=condition)
+        SyslogUDPHandler.start(
+            transferLogs, host=host, port=int(port), conf=conf, condition=condition
+        )
     else:
         dtime, npt = getLastLogTimeAndNpt(ctx, conf, logTypes)
 
