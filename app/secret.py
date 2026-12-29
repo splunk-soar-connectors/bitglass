@@ -26,7 +26,6 @@ MULTI_PSWD_SEP_CHAR = "\t"
 
 # All special proxy formatting chars are still valid (the re used makes sure of that), except the whitespace
 # The re parsing already guarantees whitespace to be excluded so no additional checking is necessary
-# INVALID_PSWD_CHARS = '/:@. \t'
 INVALID_PSWD_CHARS = " \t"
 
 
