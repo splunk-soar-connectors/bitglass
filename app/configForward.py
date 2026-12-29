@@ -36,7 +36,6 @@ from app.consts import (
 )
 from app.secret import MULTI_PSWD_SEP_CHAR, Password
 
-
 try:
     from flask import session
 except ImportError:

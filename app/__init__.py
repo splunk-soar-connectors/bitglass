@@ -97,6 +97,6 @@ try:
     pass
 
 # Not ImportError, to support arbitrary failing of cli integrations from the flat package, just in case
-except Exception as e:  # nosec
+except Exception:  # nosec
     # UI error
     pass  # nosec

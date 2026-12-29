@@ -59,7 +59,6 @@ from app.consts import (
     PARSE_ERR_MSG,
 )
 
-
 conf = None
 
 

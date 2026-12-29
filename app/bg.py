@@ -52,7 +52,6 @@ from app.consts import (
 from app.env import UpdateDataPath, datapath, loggingpath
 from app.logevent import pushLog
 
-
 # from threading import get_ident
 
 
