@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: app/bg.py
+# This source file is app/bg.py.
 #
 # Author: alexeiyur AT g m 4 i l . c 0 m
 # Licensed under the MIT License (https://mit-license.org/)
@@ -51,9 +51,6 @@ from app.consts import (
 )
 from app.env import UpdateDataPath, datapath, loggingpath
 from app.logevent import pushLog
-
-# from threading import get_ident
-
 
 conf = None
 lastLogFile = None
@@ -152,7 +149,6 @@ class SyslogUDPHandler(socketserver.BaseRequestHandler):
             app.logger.info("Crtl+C Pressed. Shutting down.")
 
     def handle(self):
-        # logger = self.kwargs['logger']
         data = bytes.decode(self.request[0].strip())
 
         # Strip the string and convert to json
@@ -181,11 +177,9 @@ TIME_FORMAT_ISO = "%Y-%m-%dT%H:%M:%S.%fZ"
 
 
 def strptime(s):
-    # For more reliable (but slower) datetime parsing (non-English locales etc.) use:
-    # pip install python-dateutil
-    # from dateutil import parser
-    # parser.parse("Aug 28 1999 12:00AM")  # datetime.datetime(1999, 8, 28, 0, 0)
-    # '06 Nov 2018 08:15:10'
+    # For more flexible date parsing, including non-English locales, consider python-dateutil.
+    # The flexible parser accepts dates like Aug 28 1999 12:00AM.
+    # An example input for this parser is 06 Nov 2018 08:15:10.
 
     return datetime.strptime(s, TIME_FORMAT_LOG)
 
@@ -351,14 +345,9 @@ class LastLog:
             return self.subLogs[logtype].clobber(resettime)
 
         # Just write bare braces (without adding the log type) keeping it simpler
-        # self.log[logtype] = {}
         self.log = {}
 
-        # The softer option of rolling back the time (provided by the UI already for flexibility)
-        # TODO Ignore for the simplicity sake until the UI provides the actual reset time
-        # if resettime:
-        #     self.log[logtype] = {}
-        #     self.log[logtype]['time'] = resettime.strftime(TIME_FORMAT_LOG)
+        # TODO: Support rolling back to a specific time when the UI supplies a reset timestamp.
 
         self.dump()
 
@@ -587,7 +576,6 @@ def processLogEvents(ctx, conf, logType, data, nextPageToken, logTime, isSyslog)
             # ^^^ This is to avoid the possible +1 sec skipping data problem (if no npt)
             logTime = tm
             lastLog = d
-            # json.dumps(d, sort_keys=False, indent=4, separators = (',', ': '))
 
     return logTime, lastLog
 
@@ -737,7 +725,6 @@ def transferLogs(
         if myConf._reset_time:
             # Pull all the log types that have ever been pulled unless the specific log type list was provided (like in Phantom).
             # Merge with the currently specified ones
-            # logTypes = log_types   # All possibly supported log types
             h = lastLogFile.getHistoricLogTypeList()  # type: ignore[union-attr]
             n = myConf.log_types
             logTypes = h + list(
@@ -870,7 +857,6 @@ def PollLogs(
     """
 
     pid = os.getpid()
-    # tid = get_ident()
     tid = 0
     app.logger.info("================================================================")
     app.logger.info(f"Polling: start polling log events.. pid={pid}, tid={tid}")
@@ -970,9 +956,8 @@ class BitglassContext(dict):
 context = None
 
 
-# Uncomment for testing flat file-less context like the one used in Demisto
-# This is passed to bgapi to keep the lastlog object in since there is no file i/o available
-# context = BitglassContext()
+# For fileless Demisto testing, set the module-level context to a BitglassContext
+# before calling startWorkerThread. Initialize uses it to keep the last-log object in memory.
 
 
 def startWorkerThread(conf, isDaemon=True, bgapi=None):

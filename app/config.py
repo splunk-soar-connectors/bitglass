@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: app/config.py
+# This source file is app/config.py.
 #
 # Author: alexeiyur AT g m 4 i l . c 0 m
 # Licensed under the MIT License (https://mit-license.org/)
@@ -39,15 +39,9 @@ def versionTuple(v):
 def byteify(inp):
     if isinstance(inp, dict):
         # NOTE No dict comprehension in 2.6 (the version on QRadar box as of 7.3 and earlier)
-        # return dict([(byteify(key), byteify(value)) for key, value in iteritems(inp)])
         return {byteify(key): byteify(value) for key, value in inp.items()}
     elif isinstance(inp, list):
         return [byteify(element) for element in inp]
-    # elif isinstance(inp, string_types):
-    #     if PY2:
-    #         return inp.encode('utf-8')
-    #     else:
-    #         return inp
     else:
         return inp
 
@@ -58,8 +52,6 @@ def to_dict(obj):
     # HACK Work around the above limitation by a naive check for simple type names ever used in the config data (json)
     #      This assumes __class__ field holds "<class 'name'>". Assume the following builtin types:
     #      bool, int, float, str, list, dict
-    # mod = obj.__class__.__module__
-    # if mod not in ['builtins', '__builtin__']:
     tname = str(obj.__class__)[8:-2]
     if tname not in ["bool", "int", "float", "str", "list", "dict"]:
         # TODO Check for methods and classes to exclude them and get rid of the underscore in their names
@@ -261,8 +253,6 @@ class Config:
         if d:
             for key, value in d.items():
                 setattr(self, key, value)
-                # if 'config.json' in fname:
-                #     app.config[key] = value
 
     def _load(self, fname):
         if fname is None:
@@ -335,13 +325,8 @@ class Config:
         if versionTuple(self.version) >= versionTuple("1.0.13"):
             self.featureset += [{"health": True}]
 
-        # NOTE Crashes when gets called before active request available (
-        # Copy relevant session data so it's available to any page/form
-        # self._session = {}
-        # sessionKeys = ['logged_in']
-        # for k in sessionKeys:
-        #     if k in session:
-        #         self._session[k] = session[k]
+        # Avoid reading Flask session data here before a request is active.
+        # The login state comes from the active request's session.
         self._session = session
 
     @contextmanager
@@ -418,17 +403,10 @@ class Config:
         return False
 
     def _matchHost(self, h):
-        # '^(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])'
-        #   '(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5]))'
-        #   '{2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))\.|(?:(?:[a-z_-][a-z0-9_-]{0,62})?[a-z0-9]\.)+(?:[a-z]{2,}\.?)?)$'
         return re.match(
             r"^(?:"  # FIXED Added ^
-            # IP address exclusion
-            # private & local networks
-            # FIXED: Commented out to allow private and local
-            #   r'(?!(?:10|127)(?:\.\d{1,3}){3})'
-            #   r'(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})'
-            #   r'(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})'
+            # Allow private and local IP addresses in the proxy host, including loopback
+            # and the 10/8, 172.16/12 and 192.168/16 private networks.
             # IP address dotted notation octets
             # excludes loopback network 0.0.0.0
             # excludes reserved space >= 224.0.0.0
@@ -442,14 +420,11 @@ class Config:
             # host & domain names, may end with dot
             r"(?:"
             r"(?:"
-            # r'[a-z0-9\u00a1-\uffff]'
-            # r'[a-z0-9\u00a1-\uffff_-]{0,62}'
             # FIXED original u"[a-z0-9_-]", allowing digits in the first position
             # discards all ip matching before (like disallowing 127.x.x.x)
             r"[a-z_-]"
             r"[a-z0-9_-]{0,62}"
             r")?"
-            # r'[a-z0-9\u00a1-\uffff]\.'
             r"[a-z0-9]\."
             r")+"
             # TLD identifier name, may end with dot

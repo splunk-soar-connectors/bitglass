@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: app/configForward.py
+# This source file is app/configForward.py.
 #
 # Author: alexeiyur AT g m 4 i l . c 0 m
 # Licensed under the MIT License (https://mit-license.org/)
@@ -64,8 +64,6 @@ class ConfigForward(Config):
     #
     # Old flags delta for reference
     #
-
-    # p = optparse.OptionParser("usage: %prog [options]")
 
     # Not implemented yet.. why need it?
     # p.add_option(
@@ -127,8 +125,7 @@ class ConfigForward(Config):
         for log_type in log_types:
             self.status[log_type] = Status()
 
-        # Can't keep it here b/c of deepcopying
-        # self._condition = condition
+        # Keep the condition out of the instance so it can be deep-copied.
 
         # Load some (useful) hard-coded defaults
         source = 0
@@ -144,7 +141,6 @@ class ConfigForward(Config):
         #
         self.log_types = [log_types[0]]
         self.log_interval = 900
-        # self.api_url        = 'https://portal.us.%s/api/bitglassapi/logs/' % self.host
         self.api_url = ""
         self.proxies = None
         self.sink_url = "localhost:514"
@@ -241,12 +237,8 @@ class ConfigForward(Config):
             try:
                 # TODO Handle unicode data properly
 
-                # Either = or : assignment, quotes are optional, username, password and port are optional
-                #
-                # 'nttps=nttps;\\user;pass a*t 127 d*t 0 d*t 0 d*t 1;9999'
-                #
-                # '^"?(https?|ftp)"?[ ]*(?:\=|\:)[ ]*"?(https?|socks5)\:\/\/(?:([a-zA-Z][-\w]*)(?:\:(\S*))?@)?([^\:]+)(?:\:'
-                #   '([0-9]{2,5}))?"?$'
+                # Prefix the proxy URL with the traffic protocol and an equals sign or colon.
+                # For HTTPS traffic, use an entry like `https=http://proxy.example.com:8080`.
                 v = re.split(
                     r"^"
                     # schema
@@ -258,7 +250,7 @@ class ConfigForward(Config):
                     r"(?:([a-zA-Z][-\w]*)(?:\:(\S*))?@)?"
                     # host
                     r"([^\:]+)"
-                    # port (optional)
+                    # Validation below requires a numeric port.
                     r'(?:\:([0-9]{2,5}))?"?'
                     r"$",
                     p.strip(),
@@ -410,7 +402,6 @@ class ConfigForward(Config):
                 lambda: self._reset_time == reset_time,
             ]
         ):
-            # return False
             isChanged = False
 
         # Update the data under thread lock

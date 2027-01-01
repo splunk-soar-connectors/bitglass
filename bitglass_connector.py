@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: bitglass_connector.py
+# This source file is bitglass_connector.py.
 #
 # Author: alexeiyur AT g m 4 i l . c 0 m
 # Licensed under the MIT License (https://mit-license.org/)
@@ -353,7 +353,6 @@ class BitglassConnector(BaseConnector):
                         u.field: GC_BG_USERNAME_CONTAINS,
                         "userName": GC_BG_USERNAME_CONTAINS,
                         # TODO Find the type to use for DLP patterns field etc.
-                        # 'dataPatterns': GC_BG_PATTERN_CONTAINS,
                     },
                 }
                 for u in artifacts
@@ -389,13 +388,10 @@ class BitglassConnector(BaseConnector):
     def _handle_on_poll(self, param):
         """NOTE The action name 'on_poll' is magic and makes the 'Ingest Settings' tab appear in the asset settings"""
 
-        # self._print_debug('_handle_on_poll')
-
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # No usable params defined, they are supplied by asset
-        # param['xyz']
 
         # HACK Skip the actual API call to poll by setting APP_SUCCESS if needed
         ret_val, _ = RetVal(action_result.set_status(phantom.APP_ERROR), {})
@@ -428,14 +424,12 @@ class BitglassConnector(BaseConnector):
         # This would contain empty data (the last empty request) as a side effect of logeventdaemon implementation
         # and BG API not having 'data done' hint so ending up with empty data set in the last successful request
         # Fortunately, we don't care as it doesn't look like using this under polling is needed
-        # action_result.add_data(response)
 
         # It seems the following (?? why multiple objects) are set automatically, no need to add:
         # summary.total_objects
         # summary.total_objects_successful
 
         # Return summary? - Not for polling ingestion!
-        # summary = action_result.update_summary(msg)
 
         # Return success, no need to set the message, only the status
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -444,7 +438,7 @@ class BitglassConnector(BaseConnector):
         url = f"{self.get_phantom_base_url()}rest/artifact/{id}/"
 
         try:
-            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout  # noqa: ERA001
             r = requests.get(url, verify=conf.verify_local)
             cef = r.json()["cef"]
         except Exception as ex:
@@ -713,7 +707,6 @@ class BitglassConnector(BaseConnector):
         config = self.get_config()
 
         # Not used in Phantom as it manages polling by itself
-        # conf.log_interval = config['log_interval']
 
         conf.api_url = config["api_url"]
 
@@ -775,9 +768,6 @@ def main():
     import argparse
     import sys
 
-    # import pudb
-    # pudb.set_trace()
-
     argparser = argparse.ArgumentParser()
 
     argparser.add_argument("input_test_json", help="Input Test JSON file")
@@ -827,8 +817,7 @@ def main():
 
         connector = BitglassConnector()
 
-        # NOTE This doesn't work, it's called in separate processes it seems (((
-        # connector.datapath = os.path.split(args.input_test_json)[0] + os.sep
+        # The CLI and connector may run in separate processes, so a CLI-only datapath override does not carry over.
 
         connector.print_progress_message = True
 

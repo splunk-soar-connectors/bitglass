@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: app/__init__.py
+# This source file is app/__init__.py.
 #
 # Author: alexeiyur AT g m 4 i l . c 0 m
 # Licensed under the MIT License (https://mit-license.org/)
@@ -77,15 +77,7 @@ class Logger:
 logger = Logger()
 
 
-# Uncomment for the merged module support
-# class App:
-#    Logger = Logger
-#
-#     def __init__(self, logger):
-#         self.logger = demisto
-#
-#
-# app = App(logger)
+# For merged-module testing, the wrapper used this module's Logger and a Demisto logger.
 
 
 # Skip this part for the merged module support

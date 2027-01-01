@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: app/env.py
+# This source file is app/env.py.
 #
 # Author: alexeiyur AT g m 4 i l . c 0 m
 # Licensed under the MIT License (https://mit-license.org/)
@@ -85,9 +85,7 @@ def initDataPath():
         datapath = os.path.join(os.sep, "opt", "app-root", "store", "")
         confpath = "../container/conf"
 
-        # NOTE Not needed as we have the app object exported from __init__.py as well (any object name will do in fact)
-        # Have to Set up magic environment variables to keep it backwards-compatible with QRadar 7.3.x
-        # os.environ['FLASK_APP'] = 'app.flaskinit:application'
+        # On QRadar 7.3.x, setting FLASK_APP is unnecessary because __init__.py exports the app object.
         if "FLASK_APP" not in os.environ:
             os.environ["FLASK_APP"] = "app"
 
