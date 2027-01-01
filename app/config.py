@@ -488,9 +488,8 @@ def setPythonLogging(logger=None, defaultlogfolder=startConf._folder):
     """Set python logging options for a script (vs. a Flask app)"""
 
     if startConf._isNoConfigStore():
-        # TODO Use similar solution for Phantom (currently, all standard python logging is ignored as if sent to null device)
-        # Currently, this crude solution (without levels) is for Demisto
-        return app.Logger(nop=LOG)
+        # Use the existing no-op logger until a platform logging backend is configured.
+        return app.Logger()
 
     filename = UpdateLoggingPath(defaultlogfolder)
 
